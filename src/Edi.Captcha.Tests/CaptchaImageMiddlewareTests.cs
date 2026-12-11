@@ -329,7 +329,7 @@ public class CaptchaImageMiddlewareTests
     #region Error Handling Tests
 
     [Test]
-    public void Invoke_WhenCaptchaThrowsException_PropagatesException()
+    public async Task Invoke_WhenCaptchaThrowsException_PropagatesException()
     {
         // Arrange
         _mockRequest.Setup(x => x.Path).Returns("/captcha-image");
@@ -337,14 +337,14 @@ public class CaptchaImageMiddlewareTests
                    .Throws(new InvalidOperationException("Captcha generation failed"));
 
         // Act & Assert
-        var ex = Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await _middleware.Invoke(_mockHttpContext.Object, _mockCaptcha.Object));
 
         Assert.That(ex.Message, Is.EqualTo("Captcha generation failed"));
     }
 
     [Test]
-    public void Invoke_WhenNextMiddlewareThrowsException_PropagatesException()
+    public async Task Invoke_WhenNextMiddlewareThrowsException_PropagatesException()
     {
         // Arrange
         _mockRequest.Setup(x => x.Path).Returns("/other-path");
@@ -352,7 +352,7 @@ public class CaptchaImageMiddlewareTests
                 .ThrowsAsync(new InvalidOperationException("Next middleware failed"));
 
         // Act & Assert
-        var ex = Assert.ThrowsAsync<InvalidOperationException>(async () =>
+        var ex = await Assert.ThrowsAsync<InvalidOperationException>(async () =>
             await _middleware.Invoke(_mockHttpContext.Object, _mockCaptcha.Object));
 
         Assert.That(ex.Message, Is.EqualTo("Next middleware failed"));
@@ -400,7 +400,7 @@ public class CaptchaImageMiddlewareTests
         _mockResponse.Setup(x => x.Body).Returns(cancellableStream.Object);
 
         // Act & Assert
-        Assert.ThrowsAsync<OperationCanceledException>(async () =>
+        await Assert.ThrowsAsync<OperationCanceledException>(async () =>
             await _middleware.Invoke(_mockHttpContext.Object, _mockCaptcha.Object));
     }
 
